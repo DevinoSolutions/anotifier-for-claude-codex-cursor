@@ -17,6 +17,25 @@ export function apiAccountError(text) {
   return line ? line.trim() : null;
 }
 
+// The proxy answered and refused the prompt (loop brake and the like). It says
+// so in the `x-orf-fallback: refused; reason=...` header and its error body.
+const PROXY_REFUSED = /refused; reason=|loop_brake|loop brake/i;
+
+// Errors where no response arrived: the connection dropped, was refused or timed
+// out before the first byte. Only these may be retried; once the proxy has
+// answered (any status, or a 200 with an error or empty body) the same prompt
+// is never sent again.
+const TRANSPORT_FAILURE =
+  /connection error|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|fetch failed|UND_ERR_CONNECT_TIMEOUT|UND_ERR_SOCKET|other side closed/i;
+
+// True when `text` (a run's stdout + stderr) shows a transport failure and no
+// sign that the proxy answered with a refusal.
+export function isTransportFailure(text) {
+  const t = String(text || '');
+  if (PROXY_REFUSED.test(t)) return false;
+  return TRANSPORT_FAILURE.test(t);
+}
+
 // The bare host: Claude Code appends /v1/messages itself.
 export const PROXYAI_ANTHROPIC_URL = 'https://proxyai.devino.ca';
 
@@ -47,6 +66,12 @@ export function claudeProvider(env = process.env) {
         CLAUDE_CODE_MAX_OUTPUT_TOKENS: '16384',
         // Client-side per-request timeout; the proxy fails over after 30 s itself.
         API_TIMEOUT_MS: '300000',
+        // No resends inside claude (its default is 10). The proxy already falls
+        // back across models, and it refuses the same prompt seen 3 times in 10
+        // minutes (loop brake), so a resend after it answered only burns that.
+        // claude cannot tell a dropped connection from an answered error, so the
+        // one transport retry lives in the lane driver (isTransportFailure).
+        CLAUDE_CODE_MAX_RETRIES: '0',
       },
       slow: true,
     };
