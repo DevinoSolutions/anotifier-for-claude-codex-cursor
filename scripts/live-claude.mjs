@@ -11,7 +11,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { patchClaude } from '../setup/patch-config.mjs';
-import { claudeProvider, apiAccountError } from './lib/provider.mjs';
+import { claudeProvider, apiAccountError, isTransportFailure } from './lib/provider.mjs';
 import { setupIsolatedHomeWithToast, pollForPush, randomTopic, nonceMarker } from './lib/live-driver.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,9 +45,11 @@ async function main() {
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
     ...provider.env,
   };
-  // Open models can be slow to first byte or drop a stream, so the proxy path
-  // gets a longer per-attempt timeout and a second attempt. A provider account
-  // error is final: retrying cannot fix it.
+  // Open models can be slow to first byte, so the proxy path gets a longer
+  // per-attempt timeout and a second attempt, but ONLY when the first never
+  // reached the proxy (a transport failure). Once the proxy has answered, even
+  // with an error, the same prompt is not sent again: the proxy falls back across
+  // models itself and its loop brake refuses repeats.
   const attempts = provider.slow ? 2 : 1;
   const timeout = provider.slow ? 330000 : 120000;
   let res;
@@ -59,7 +61,7 @@ async function main() {
     console.log('claude stdout:', (res.stdout || '').slice(0, 500));
     console.log('claude stderr:', (res.stderr || '').slice(0, 500));
     if (res.status === 0 && (res.stdout || '').trim()) break;
-    if (apiAccountError(`${res.stdout}\n${res.stderr}`)) break;
+    if (!isTransportFailure(`${res.stdout}\n${res.stderr}`)) break;
   }
 
   // The provider refused the request for account reasons: nothing to learn about

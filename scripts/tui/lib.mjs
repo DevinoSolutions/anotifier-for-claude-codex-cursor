@@ -127,7 +127,12 @@ export function codexProvider(env = process.env) {
         'model_context_window = 200000\nmodel_max_output_tokens = 32000\n' +
         features +
         `[model_providers.proxyai]\nname = "proxyai"\nbase_url = "${PROXYAI_BASE_URL}"\n` +
-        'env_key = "PROXY_API_KEY"\nwire_api = "responses"\n',
+        'env_key = "PROXY_API_KEY"\nwire_api = "responses"\n' +
+        // No resends (codex defaults to 4 request + 5 stream retries). The proxy
+        // already falls back across models and refuses a prompt it saw 3 times in
+        // 10 minutes; codex cannot tell a dropped connection from an answered
+        // error, so it must never send the same request again by itself.
+        'request_max_retries = 0\nstream_max_retries = 0\n',
       env: { PROXY_API_KEY: env.PROXYAI_API_KEY },
       auth: null,
     };
