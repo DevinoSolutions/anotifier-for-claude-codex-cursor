@@ -1,7 +1,7 @@
 name: Live Claude
 
 # Required (no continue-on-error) and runs unconditionally: the script hard-fails
-# if neither PROXYAI_API_KEY nor ANTHROPIC_API_KEY is set, so a deleted/renamed secret — or a fork PR
+# if PROXYAI_API_KEY is not set, so a deleted/renamed secret — or a fork PR
 # without secret access — turns the build red instead of skipping silently.
 # Skipped when a push or PR only changes docs or landing/ (the marketing site): those
 # files can't affect this lane, and a day of SEO PRs exhausted the Gemini daily quota.
@@ -29,10 +29,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
-      # Claude runs on our proxy (free open models, Anthropic Messages API) when
-      # PROXYAI_API_KEY is set, and falls back to the real Anthropic key otherwise.
+      # Claude runs on our proxy (free open models, Anthropic Messages API). No
+      # raw Anthropic key in CI: premium access goes only through the proxy, so a
+      # missing PROXYAI_API_KEY turns the build red instead of falling back.
       PROXYAI_API_KEY: ${{ secrets.PROXYAI_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
