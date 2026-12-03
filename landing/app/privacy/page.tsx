@@ -112,9 +112,14 @@ export default function PrivacyPage() {
               <Link href="/docs/#usage-stats">documentation</Link>.
             </li>
             <li>
-              Autocapture, heatmaps, dead-click capture, exception capture,
-              performance capture, page-leave events and surveys are switched
-              off.
+              Clicks on links and buttons are captured (the element&apos;s text
+              and address, and where on the page it sits), and a page-leave
+              event records how far down the page you scrolled. Typed text, form
+              fields and copied text are never captured.
+            </li>
+            <li>
+              Heatmaps, dead-click capture, exception capture, performance
+              capture and surveys are switched off.
             </li>
             <li>
               PostHog keeps an anonymous browser id in a cookie or in local
