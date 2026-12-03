@@ -869,7 +869,7 @@ const AGENT_GUIDES: Guide[] = [
           { kind: "code", lang: "json", code: CURSOR_HOOK_SCRIPT },
           {
             kind: "p",
-            text: "What [Cursor's hooks docs](https://cursor.com/cli) say about it:",
+            text: "What to know about it (the nearest official page is [Cursor's CLI page](https://cursor.com/cli)):",
           },
           {
             kind: "ul",
