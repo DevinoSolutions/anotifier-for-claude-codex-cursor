@@ -1854,7 +1854,7 @@ if (!(tokens > 0) || !(full > 0) || !input.session_id) {
               "Claude Agent SDK: [hooks](https://code.claude.com/docs/en/agent-sdk/hooks)",
               "Codex CLI: [hooks](https://learn.chatgpt.com/docs/hooks)",
               "Gemini CLI: [hooks](https://geminicli.com/docs/hooks/)",
-              "Cursor: [hooks](https://cursor.com/cli)",
+              "Cursor: [Cursor's CLI page](https://cursor.com/cli)",
             ],
           },
         ],
