@@ -98,12 +98,9 @@ export default async function GuidePage({
           )}
           <h1>{guide.h1}</h1>
         </div>
-        <p className="sub">
-          <Inline text={guide.intro} />
-        </p>
         <div className="guideShortcut">
           <p>
-            Rather skip the manual setup? One command wires every agent you have
+            Skip the manual setup. One command wires every agent you have
             installed to desktop toasts, phone push, and Slack, Discord or
             Telegram:
           </p>
@@ -112,6 +109,9 @@ export default async function GuidePage({
             <CopyButton text={INSTALL_CMD} placement="guide_hero" />
           </div>
         </div>
+        <p className="sub">
+          <Inline text={guide.intro} />
+        </p>
         <p className="docMeta">
           Updated {guide.updated} · also see{" "}
           {guide.agentSlug && (

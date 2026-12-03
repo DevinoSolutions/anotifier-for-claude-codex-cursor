@@ -265,3 +265,27 @@ test("sitemap lists the platform and topic guides", () => {
     assert.ok(paths.includes(p), `${p} missing from sitemap`);
   }
 });
+
+test("the auto-compact guide's title leads with the setting people search for", () => {
+  const g = pages.get("/guides/claude-code-auto-compact-warning/");
+  assert.equal(
+    g.title,
+    "Turn Off Claude Code Auto-Compact (autoCompactEnabled)",
+  );
+});
+
+test("every guide shows the install command with its copy button above the intro paragraph", () => {
+  let checked = 0;
+  for (const [p, page] of pages) {
+    if (!/^\/guides\/[^/]+\/$/.test(p)) continue;
+    const shortcut = page.body.indexOf('class="guideShortcut"');
+    const intro = page.body.indexOf('class="sub"');
+    assert.ok(shortcut !== -1, `${p} has no install shortcut`);
+    assert.ok(
+      intro !== -1 && shortcut < intro,
+      `${p}: the install shortcut must come before the intro paragraph`,
+    );
+    checked += 1;
+  }
+  assert.ok(checked >= 15, `checked only ${checked} guides`);
+});

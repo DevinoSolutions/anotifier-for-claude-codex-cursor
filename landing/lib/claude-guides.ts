@@ -1068,7 +1068,7 @@ if (typeof win?.used_percentage !== "number") {
     agentSlug: "claude-code",
     name: "Claude Code auto-compact",
     icon: "/assets/icons/claude.png",
-    title: "Claude Code Auto-Compact: Turn It Off, Tune It, Get Warned",
+    title: "Turn Off Claude Code Auto-Compact (autoCompactEnabled)",
     description:
       "Claude Code auto-compact explained: when it runs, autoCompactEnabled to turn it off, /compact vs /clear, and how to get warned before it happens.",
     h1: "Claude Code auto-compact: what it does, how to turn it off, how to get warned first",
@@ -1854,7 +1854,7 @@ if (!(tokens > 0) || !(full > 0) || !input.session_id) {
               "Claude Agent SDK: [hooks](https://code.claude.com/docs/en/agent-sdk/hooks)",
               "Codex CLI: [hooks](https://learn.chatgpt.com/docs/hooks)",
               "Gemini CLI: [hooks](https://geminicli.com/docs/hooks/)",
-              "Cursor: [hooks](https://cursor.com/docs/hooks)",
+              "Cursor: [hooks](https://cursor.com/cli)",
             ],
           },
         ],

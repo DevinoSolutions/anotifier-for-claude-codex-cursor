@@ -350,3 +350,16 @@ test(
     );
   },
 );
+
+test("PostHog: clicks on links and buttons are autocaptured and page-leave is on, and the privacy page says so", () => {
+  assert.match(
+    posthog,
+    /autocapture: \{dom_event_allowlist: \["click"\], element_allowlist: \["a", "button"\]\}/,
+  );
+  assert.match(posthog, /capture_pageleave: true/);
+  assert.doesNotMatch(posthog, /autocapture: false|capture_pageleave: false/);
+  const privacy = read("app/privacy/page.tsx");
+  assert.doesNotMatch(privacy, /Autocapture, heatmaps/);
+  assert.match(privacy, /Clicks on links and buttons/);
+  assert.match(privacy, /page-leave/);
+});

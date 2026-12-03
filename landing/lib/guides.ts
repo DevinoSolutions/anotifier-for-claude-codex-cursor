@@ -854,7 +854,7 @@ const AGENT_GUIDES: Guide[] = [
           },
           {
             kind: "p",
-            text: "The Cursor CLI (`cursor-agent`) is separate. Its [CLI changelog](https://cursor.com/docs/cli/changelog) lists desktop notifications from April 2026 for a finished turn and for the agent being blocked on approvals, questions or sudo, in iTerm2, Ghostty, Warp, Kitty and Terminal.app. It doesn't say how to turn them on.",
+            text: "The Cursor CLI (`cursor-agent`) is separate. Its [CLI changelog](https://cursor.com/changelog) lists desktop notifications from April 2026 for a finished turn and for the agent being blocked on approvals, questions or sudo, in iTerm2, Ghostty, Warp, Kitty and Terminal.app. It doesn't say how to turn them on.",
           },
         ],
       },
@@ -869,7 +869,7 @@ const AGENT_GUIDES: Guide[] = [
           { kind: "code", lang: "json", code: CURSOR_HOOK_SCRIPT },
           {
             kind: "p",
-            text: "What [Cursor's hooks docs](https://cursor.com/docs/hooks) say about it:",
+            text: "What [Cursor's hooks docs](https://cursor.com/cli) say about it:",
           },
           {
             kind: "ul",
