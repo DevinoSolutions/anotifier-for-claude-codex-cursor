@@ -114,8 +114,10 @@ export default function PrivacyPage() {
             <li>
               Clicks on links and buttons are captured (the element&apos;s text
               and address, and where on the page it sits), and a page-leave
-              event records how far down the page you scrolled. Typed text, form
-              fields and copied text are never captured.
+              event records how far down the page you scrolled. Typed text and
+              form fields are never captured. Copied text is sent only in the{" "}
+              <code>copy_command</code> event above, cut to its first 100
+              characters.
             </li>
             <li>
               Heatmaps, dead-click capture, exception capture, performance
