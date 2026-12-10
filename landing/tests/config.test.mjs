@@ -363,3 +363,11 @@ test("PostHog: clicks on links and buttons are autocaptured and page-leave is on
   assert.match(privacy, /Clicks on links and buttons/);
   assert.match(privacy, /page-leave/);
 });
+
+test("the privacy page never says copied text goes uncaptured while copy_command sends it", () => {
+  const copyButton = read("components/home/CopyButton.tsx");
+  const privacy = read("app/privacy/page.tsx").replace(/\s+/g, " ");
+  assert.match(copyButton, /command: text\.slice\(0, 100\)/);
+  assert.doesNotMatch(privacy, /copied text (are|is) never captured/i);
+  assert.match(privacy, /first 100 characters of the copied text/);
+});
