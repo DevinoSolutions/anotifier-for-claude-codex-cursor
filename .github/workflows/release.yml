@@ -14,6 +14,11 @@ name: Release
 #   Workflow filename: release.yml
 # npm then trusts a short-lived OIDC token minted by THIS workflow (id-token:
 # write) and no other. Provenance attestations are generated automatically.
+#
+# Job layout: test + verify-payload run with read-only access and never see the
+# OIDC token; verify-payload packs the tarball. The publish job (environment
+# npm-publish, id-token: write) only downloads that tarball and publishes it.
+# The GitHub release is created by a separate job that has no OIDC token.
 on:
   push:
     tags: ['v*']
@@ -57,9 +62,18 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0 # full history so the tag commit can be checked against main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - name: Tagged commit must be on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "FAIL: tagged commit $GITHUB_SHA is not on main"; exit 1
+          fi
+          echo "tagged commit is on main"
       - run: npm install
       - name: Tag must match package.json version
         run: |
@@ -78,30 +92,74 @@ jobs:
           }
       - name: Pack dry-run — list the exact files that will ship
         run: npm pack --dry-run
+      - name: Pack the release tarball
+        run: |
+          mkdir -p release-pack
+          npm pack --pack-destination release-pack
+      - name: Upload the release tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-pack
+          path: release-pack/*.tgz
+          if-no-files-found: error
+          retention-days: 7
 
   publish:
-    name: Publish to npm (provenance) + GitHub release
+    name: Publish to npm (provenance)
     needs: [test, verify-payload]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    # Owner: create this environment with a required reviewer. If the npm
+    # Trusted Publisher entry is bound to an environment, it must be npm-publish.
+    environment: npm-publish
     permissions:
-      contents: write # create the GitHub release
+      contents: read
       id-token: write # mint the OIDC token npm trusts for auth + provenance
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
       - name: Ensure npm supports trusted publishing (OIDC needs >= 11.5.1)
         # Node 22 bundles npm 10.x; trusted publishing requires npm >= 11.5.1.
-        run: npm install -g npm@latest
-      - run: npm install
+        run: npm install -g npm@11.21.3
+      - name: Download the release tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-pack
+          path: release-pack
       - name: Publish to npm (tokenless, OIDC trusted publishing)
         # No NODE_AUTH_TOKEN: npm detects the GitHub Actions OIDC environment and
         # authenticates against the configured Trusted Publisher. Provenance is
         # emitted automatically; --provenance is kept as an explicit assertion.
-        run: npm publish --provenance --access public
+        # The ./ prefix matters: a bare dir/file.tgz is read by npm as a GitHub
+        # owner/repo shorthand.
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(release-pack/*.tgz)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "FAIL: expected exactly one tarball, found ${#files[@]}"; exit 1
+          fi
+          TARBALL="./${files[0]}"
+          VERSION="$(tar -xzOf "$TARBALL" package/package.json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")"
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "FAIL: tarball version $VERSION does not match tag $GITHUB_REF_NAME"; exit 1
+          fi
+          npm publish "$TARBALL" --provenance --access public
+
+  github-release:
+    name: GitHub release
+    needs: [publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
       - name: Extract curated release notes from CHANGELOG.md
         # Fails loudly if this version has no CHANGELOG section, so we never
         # publish a GitHub release with empty or wrong notes.
