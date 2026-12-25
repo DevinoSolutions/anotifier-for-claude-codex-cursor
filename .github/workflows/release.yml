@@ -19,6 +19,7 @@ name: Release
 # OIDC token; verify-payload packs the tarball. The publish job (environment
 # npm-publish, id-token: write) only downloads that tarball and publishes it.
 # The GitHub release is created by a separate job that has no OIDC token.
+# Merging a pull request to main does not run this workflow; only a v* tag push does.
 on:
   push:
     tags: ['v*']
