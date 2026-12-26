@@ -132,6 +132,41 @@ export default function Hero() {
           </div>
           <StarButton placement="hero" />
         </div>
+        {/* Quoted from the list's own entry (read 2026-12-26). Its sentence goes
+            on after "rigor", hence the ellipsis. Re-read the entry when this
+            changes: the list's owner can reword it. */}
+        <figure
+          style={{
+            margin: "24px 0 0",
+            paddingLeft: "14px",
+            borderLeft: "2px solid #59d499",
+          }}
+        >
+          <blockquote
+            style={{
+              margin: 0,
+              fontSize: "15px",
+              lineHeight: 1.5,
+              color: "#f4f4f6",
+              textWrap: "pretty",
+            }}
+          >
+            “The standout among notifiers is its testing rigor …”
+          </blockquote>
+          <figcaption
+            style={{ marginTop: "4px", fontSize: "13px", color: "#9c9c9d" }}
+          >
+            <a
+              href="https://github.com/hesreallyhim/awesome-claude-code"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "inherit", textDecoration: "underline" }}
+            >
+              Awesome Claude Code
+            </a>
+            , a list with over 60,000 stars on GitHub
+          </figcaption>
+        </figure>
         <div
           style={{
             display: "flex",
