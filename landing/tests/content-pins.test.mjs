@@ -289,3 +289,21 @@ test("every guide shows the install command with its copy button above the intro
   }
   assert.ok(checked >= 15, `checked only ${checked} guides`);
 });
+
+test("the home page quotes Awesome Claude Code's entry, marks the cut and links the list", () => {
+  const { body } = pages.get("/");
+  const quote = body.match(/<figure[^>]*>([\s\S]*?)<\/figure>/)?.[1] ?? "";
+  // The list's sentence goes on after "rigor", so the ellipsis has to stay.
+  assert.ok(
+    decodeEntities(quote).includes(
+      "“The standout among notifiers is its testing rigor …”",
+    ),
+    "the quote is not word for word",
+  );
+  assert.ok(
+    quote.includes(
+      'href="https://github.com/hesreallyhim/awesome-claude-code"',
+    ),
+    "the quote does not link its source",
+  );
+});
