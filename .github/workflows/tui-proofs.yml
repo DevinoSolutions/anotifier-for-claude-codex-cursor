@@ -25,9 +25,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     env:
-      # F1's claude and F2's codex run on our proxy (free open models) when
-      # PROXYAI_API_KEY is set; they fall back to the Anthropic / OpenAI keys.
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # F1's claude runs on our proxy (free open models) only: no raw Anthropic
+      # key in CI. F2's codex runs on the proxy too, with the OpenAI key below as
+      # its fallback.
       # F2's codex runs on our proxy (free open models, Responses API) when
       # PROXYAI_API_KEY is set, and falls back to the OpenAI API otherwise.
       PROXYAI_API_KEY: ${{ secrets.PROXYAI_API_KEY }}
